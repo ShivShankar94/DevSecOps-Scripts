@@ -1,0 +1,35 @@
+Nexus 
+
+
+vi / opt/nexus/bin/nexus.vmoptions
+﻿Xms1024m
+﻿Xmx1024m
+﻿XX:MaxDirectMemorySize=1024m
+﻿XX: LogFile=. /sonatype-work/nexus3/10g/jvm.10g
+﻿XX: -OmitStackTraceInFastThrow
+﻿Djava.net.preferIPv4Stack=true
+﻿Dkaraf.home=.
+﻿Dkaraf.base=.
+﻿Daraf. etc=etc/karaf
+﻿Djava.util.logging.config.file=/etc/karaf/java.util.logging.properties
+﻿Dkaraf. data=./ sonatype-work/nexus3
+﻿Dkaraf. log=./sonatype-work/nexus3/10g
+﻿Djava.io. tmpdir=./sonatype-work/nexus3/tmp
+
+
+
+##To run nexus as service using Systemd
+sudo vi /etc/systemd/system/nexus.service
+[Unit]
+Description=nexus service
+After=network. target
+[Service]
+Type=forking
+LimitNOFILE=65536
+ExecStart=/opt/nexus/bin/nexus start
+ExecStop=/opt/nexus/bin/nexus stop
+User=nexus
+Restart=on-abort
+[Install]
+WantedBy=multi-user.target
+
