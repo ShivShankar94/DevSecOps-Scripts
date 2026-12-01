@@ -1,0 +1,58 @@
+cimplete pipelines for jenkins
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git') {
+            steps {
+                git 'https://github.com/ShivShankar94/java-project-maven-new.git'
+            }
+        }
+        stage('maven'){
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+stage('SonarQube Analysis') {
+    steps {
+        withSonarQubeEnv('SonarQube') {
+            sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar'
+        }
+    }
+}
+
+     stage('s3') {
+            steps {
+                s3Upload(
+                    consoleLogLevel: 'INFO',
+                    dontSetBuildResultOnFailure: false,
+                    dontWaitForConcurrentBuildCompletion: false,
+                    entries: [[
+                        bucket: 'jen-tom-s3-pvt-bckt',
+                        excludedFile: '',
+                        flatten: false,
+                        gzipFiles: false,
+                        keepForever: false,
+                        managedArtifacts: false,
+                        noUploadOnFailure: false,
+                        selectedRegion: 'ap-south-1',
+                        showDirectlyInBrowser: false,
+                        sourceFile: '**/*.war',
+                        storageClass: 'STANDARD',
+                        uploadFromSlave: false,
+                        useServerSideEncryption: true
+                    ]],
+                    pluginFailureResultConstraint: 'FAILURE',
+                    profileName: 's3creds',
+                    userMetadata: [] 
+                    )
+            }
+        }
+        stage('tomcat'){
+            steps {
+                deploy adapters: [tomcat9(alternativeDeploymentContext: '', credentialsId: 'tomcat', path: '', url: 'http://3.109.62.96:8080/')], contextPath: 'myapps', war: '**/*.war'
+            }
+        }
+    }
+}
