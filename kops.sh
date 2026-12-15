@@ -36,7 +36,7 @@ kops validate cluster --wait 10m
 
 -- kops get cluster
 
--- kubectl get nodes/no
+-- kubectl get nodes
 
 -- kubectl get nodes -o wide
 
