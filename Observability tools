@@ -35,5 +35,11 @@ http://prometheus-server.prometheus.svc.cluster.local/
 
 https://grafana.com/grafana/dashboards/ - all dashboard id's are here
 Import Grafana dashboard --> New --> Import --> 6417 --> load --> select Prometheus --› import
-I
+
+
+#install loki & promtail for logs
+mkdir grafana_config
+cd grafan_config
+sudo wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/cmd/loki/loki-local-config.yaml -o loki-config .yaml > loki
+sudo wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/clients/cmd/promtail/promtail-docker-config.yaml -o promtail-config.yaml > promtail
 
