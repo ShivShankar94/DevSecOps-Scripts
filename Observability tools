@@ -1,3 +1,39 @@
-install helm & metics-server
+#install helm & metics-server
 
 kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/high-availability-1.21+.yaml
+
+#add repo of prometheus & grafana
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo add grafana https://grafana.github.io/helm-charts
+
+#update helm repo & check
+helm repo update 
+helm repo list
+
+#create namespace for repo 
+kubectl create namespace prometheus
+
+#to change the namespace & enter into namespace
+kubectl config set-context --current --namespace=prometheus
+kubectl config view > to see the current namespace
+
+helm install prometheus prometheus-community/prometheus --namespace prometheus --set alertmanager.persistentVolume.storageClass="gp2" --set server.persistentVolume.storageClass="gp2"
+kubectl get all -n prometheus > to check all resource in specific namespace
+
+#create seperate namespace for grafana & install grafana
+kubectl create namespace grafana
+helm install grafana grafana/grafana --namespace grafana --set persistence.storageClassName="gp2" --set persistence.enabled=true --set adminPassword='Root123456' --set service.type=LoadBalancer
+
+kubectl get pods -n grafana
+kubectl get service -n grafana
+Copy the Instance-IP and paste in browser
+username: admin, password = Root123456
+Check SG, nodes and ELB
+
+#Go to Grafana Dashboard --> Add the DataSource --> Select Prometheus and below URL, this URL is same in K8s for all
+http://prometheus-server.prometheus.svc.cluster.local/
+
+https://grafana.com/grafana/dashboards/ - all dashboard id's are here
+Import Grafana dashboard --> New --> Import --> 6417 --> load --> select Prometheus --› import
+I
+
